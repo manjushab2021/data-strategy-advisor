@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Strategy Advisor</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f5f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: #7B2D00;
+    color: white;
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo { font-size: 22px; }
+  .header-title { font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+  .header-sub { font-size: 11px; opacity: 0.7; margin-top: 1px; }
+  .badge {
+    background: rgba(255,255,255,0.15);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    opacity: 0.9;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+
+  /* LEFT SIDEBAR */
+  aside {
+    width: 220px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .panel {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e8e4df;
+    overflow: hidden;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    padding: 12px 14px 8px;
+    border-bottom: 1px solid #f0ece8;
+  }
+
+  .prompt-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #444;
+    background: none;
+    border: none;
+    border-bottom: 1px solid #f5f2ef;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: background 0.1s;
+  }
+  .prompt-btn:hover { background: #fdf8f4; color: #7B2D00; }
+  .prompt-btn:last-child { border-bottom: none; }
+
+  .info-item {
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #666;
+    border-bottom: 1px solid #f5f2ef;
+    line-height: 1.4;
+  }
+  .info-item:last-child { border-bottom: none; }
+  .info-label { font-weight: 600; color: #444; font-size: 11px; }
+
+  /* CHAT AREA */
+  .chat-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .chat-box {
+    flex: 1;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e8e4df;
+    display: flex;
+    flex-direction: column;
+    min-height: 420px;
+  }
+
+  .chat-messages {
+    flex: 1;
+    padding: 1.25rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #aaa;
+    text-align: center;
+    padding: 2rem;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; }
+  .empty p { font-size: 13px; line-height: 1.5; }
+
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .avatar.user { background: #7B2D00; color: white; }
+  .avatar.ai { background: #f0ece8; color: #7B2D00; }
+
+  .bubble {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .bubble.user {
+    background: #7B2D00;
+    color: white;
+    border-top-right-radius: 4px;
+  }
+  .bubble.ai {
+    background: #faf8f5;
+    color: #333;
+    border: 1px solid #ede8e3;
+    border-top-left-radius: 4px;
+  }
+
+  .typing {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    padding: 6px 0;
+  }
+  .typing span {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #bbb;
+    animation: blink 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.25} 40%{opacity:1} }
+
+  .chat-footer {
+    border-top: 1px solid #f0ece8;
+    padding: 12px 14px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .chat-footer input {
+    flex: 1;
+    border: 1px solid #e0dbd5;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13.5px;
+    color: #333;
+    background: #fdfcfb;
+    outline: none;
+    transition: border 0.15s;
+  }
+  .chat-footer input:focus { border-color: #7B2D00; }
+
+  .send-btn {
+    background: #7B2D00;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .send-btn:hover { background: #9B3D10; }
+  .send-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  .clear-btn {
+    background: none;
+    border: 1px solid #e0dbd5;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    color: #888;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .clear-btn:hover { border-color: #bbb; color: #555; }
+
+  .status-bar {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #e8e4df;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #999;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4caf50;
+    display: inline-block;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="logo">🧠</span>
+    <div>
+      <div class="header-title">Data Strategy Advisor</div>
+      <div class="header-sub">Enterprise Data & AI — powered by Claude</div>
+    </div>
+  </div>
+  <span class="badge">claude-sonnet-4</span>
+</header>
+
+<main>
+  <aside>
+    <div class="panel">
+      <div class="panel-title">Try these</div>
+      <button class="prompt-btn" onclick="setPrompt('What is the difference between data mesh and data fabric, and when should I use each?')">Data mesh vs data fabric</button>
+      <button class="prompt-btn" onclick="setPrompt('How do I build a data governance framework from scratch in a regulated industry?')">Building governance</button>
+      <button class="prompt-btn" onclick="setPrompt('What does a good enterprise MDM strategy look like for a large utility company?')">MDM for utilities</button>
+      <button class="prompt-btn" onclick="setPrompt('How should we approach generative AI adoption responsibly in financial services?')">Responsible GenAI</button>
+      <button class="prompt-btn" onclick="setPrompt('What are the top 3 data priorities for an energy company modernising its data platform?')">Energy data priorities</button>
+      <button class="prompt-btn" onclick="setPrompt('How do I measure the ROI of a data and analytics program?')">Measuring data ROI</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Model info</div>
+      <div class="info-item"><div class="info-label">Model</div>claude-sonnet-4</div>
+      <div class="info-item"><div class="info-label">Context</div>Enterprise Data & AI Advisor</div>
+      <div class="info-item"><div class="info-label">Industries</div>Energy, Finance, Government, Health</div>
+      <div class="info-item"><div class="info-label">Built with</div>Python · Flask · Anthropic API</div>
+    </div>
+  </aside>
+
+  <div class="chat-wrap">
+    <div class="chat-box">
+      <div class="chat-messages" id="messages">
+        <div class="empty" id="emptyState">
+          <div class="empty-icon">💬</div>
+          <p>Ask a question about data strategy, governance, AI platforms, or data culture — or pick a prompt from the left.</p>
+        </div>
+      </div>
+      <div class="chat-footer">
+        <input type="text" id="qInput" placeholder="Ask about data strategy, governance, AI adoption..." onkeydown="if(event.key==='Enter') send()" />
+        <button class="clear-btn" onclick="clearChat()">Clear</button>
+        <button class="send-btn" id="sendBtn" onclick="send()">Send</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span><span class="status-dot"></span>Connected · localhost:5000</span>
+      <span id="msgCount">0 messages</span>
+    </div>
+  </div>
+</main>
+
+<script>
+  let messages = [];
+
+  function setPrompt(text) {
+    document.getElementById('qInput').value = text;
+    document.getElementById('qInput').focus();
+  }
+
+  function clearChat() {
+    messages = [];
+    const box = document.getElementById('messages');
+    box.innerHTML = '<div class="empty" id="emptyState"><div class="empty-icon">💬</div><p>Ask a question about data strategy, governance, AI platforms, or data culture — or pick a prompt from the left.</p></div>';
+    updateCount();
+  }
+
+  function updateCount() {
+    document.getElementById('msgCount').textContent = messages.length + ' messages';
+  }
+
+  function addMsg(role, text) {
+    const empty = document.getElementById('emptyState');
+    if (empty) empty.remove();
+
+    const box = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+
+    const initials = role === 'user' ? 'MB' : 'AI';
+    const formatted = text.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+
+    div.innerHTML = `
+      <div class="avatar ${role}">${initials}</div>
+      <div class="bubble ${role}">${formatted}</div>
+    `;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function addTyping() {
+    const empty = document.getElementById('emptyState');
+    if (empty) empty.remove();
+    const box = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg ai';
+    div.id = 'typing';
+    div.innerHTML = `<div class="avatar ai">AI</div><div class="bubble ai"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function send() {
+    const input = document.getElementById('qInput');
+    const btn = document.getElementById('sendBtn');
+    const q = input.value.trim();
+    if (!q) return;
+
+    input.value = '';
+    btn.disabled = true;
+
+    addMsg('user', q);
+    messages.push({ role: 'user', content: q });
+    addTyping();
+
+    try {
+      const res = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages })
+      });
+      const data = await res.json();
+      document.getElementById('typing')?.remove();
+
+      if (data.error) {
+        addMsg('ai', '⚠️ Error: ' + data.error);
+      } else {
+        messages.push({ role: 'assistant', content: data.reply });
+        addMsg('ai', data.reply);
+        updateCount();
+      }
+    } catch(e) {
+      document.getElementById('typing')?.remove();
+      addMsg('ai', '⚠️ Could not connect to server. Is app.py running?');
+    }
+
+    btn.disabled = false;
+    input.focus();
+  }
+</script>
+</body>
+</html>
